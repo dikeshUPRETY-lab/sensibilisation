@@ -1,0 +1,1736 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CYBER SENTINEL 1995</title>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323:wght@400&display=swap" rel="stylesheet">
+<style>
+:root {
+  --cyan: #00ffff;
+  --green: #00ff41;
+  --magenta: #ff00ff;
+  --yellow: #ffff00;
+  --red: #ff0040;
+  --orange: #ff6600;
+  --bg: #000000;
+  --bg2: #050510;
+  --card-bg: #080820;
+  --border: #00ffff;
+  --text: #c0ffc0;
+  --dim: #006600;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'VT323', monospace;
+  font-size: 18px;
+  min-height: 100vh;
+  overflow-x: hidden;
+  cursor: crosshair;
+}
+
+/* ─── CRT SCANLINES OVERLAY ─── */
+body::before {
+  content: '';
+  position: fixed;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  background: repeating-linear-gradient(
+    0deg,
+    transparent,
+    transparent 2px,
+    rgba(0,0,0,0.18) 2px,
+    rgba(0,0,0,0.18) 4px
+  );
+  pointer-events: none;
+  z-index: 9999;
+}
+
+/* ─── CRT VIGNETTE ─── */
+body::after {
+  content: '';
+  position: fixed;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  background: radial-gradient(ellipse at center, transparent 60%, rgba(0,0,0,0.8) 100%);
+  pointer-events: none;
+  z-index: 9998;
+}
+
+/* ─── PIXEL GRID BG ─── */
+.pixel-grid {
+  position: fixed;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  background-image:
+    linear-gradient(rgba(0,255,65,0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0,255,65,0.03) 1px, transparent 1px);
+  background-size: 20px 20px;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* ─── MODAL BOOT ─── */
+#boot-modal {
+  position: fixed;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  background: rgba(0,0,0,0.97);
+  z-index: 10000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+}
+
+.boot-screen {
+  border: 4px solid var(--green);
+  padding: 40px;
+  max-width: 600px;
+  width: 90%;
+  text-align: center;
+  box-shadow: 0 0 40px var(--green), inset 0 0 20px rgba(0,255,65,0.05);
+  animation: border-pulse 2s infinite;
+}
+
+@keyframes border-pulse {
+  0%,100% { box-shadow: 0 0 20px var(--green), inset 0 0 20px rgba(0,255,65,0.05); }
+  50% { box-shadow: 0 0 60px var(--green), 0 0 100px rgba(0,255,65,0.3), inset 0 0 30px rgba(0,255,65,0.1); }
+}
+
+.boot-logo {
+  font-family: 'VT323', monospace;
+  font-size: 14px;
+  color: var(--green);
+  white-space: pre;
+  line-height: 1.2;
+  margin-bottom: 20px;
+  text-shadow: 0 0 10px var(--green);
+}
+
+.boot-title {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 13px;
+  color: var(--cyan);
+  text-shadow: 0 0 20px var(--cyan);
+  margin-bottom: 20px;
+  line-height: 1.8;
+}
+
+.boot-text {
+  font-family: 'VT323', monospace;
+  font-size: 22px;
+  color: var(--green);
+  margin-bottom: 30px;
+  line-height: 1.5;
+}
+
+.boot-text .blink { animation: blink 1s infinite; }
+
+@keyframes blink {
+  0%,49% { opacity: 1; }
+  50%,100% { opacity: 0; }
+}
+
+.boot-loading {
+  font-family: 'VT323', monospace;
+  font-size: 18px;
+  color: var(--dim);
+  margin-bottom: 20px;
+}
+
+.boot-loading span { color: var(--green); }
+
+.btn-enter {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 12px;
+  padding: 16px 32px;
+  background: transparent;
+  border: 3px solid var(--cyan);
+  color: var(--cyan);
+  cursor: pointer;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  transition: all 0.1s;
+  animation: pulse-btn 1.5s infinite;
+}
+
+.btn-enter:hover {
+  background: var(--cyan);
+  color: #000;
+  box-shadow: 0 0 30px var(--cyan);
+}
+
+@keyframes pulse-btn {
+  0%,100% { box-shadow: 0 0 10px var(--cyan); }
+  50% { box-shadow: 0 0 30px var(--cyan), 0 0 60px rgba(0,255,255,0.4); }
+}
+
+/* ─── MAIN WRAPPER ─── */
+#main-content {
+  position: relative;
+  z-index: 1;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 20px 16px 100px;
+}
+
+/* ─── HEADER ─── */
+header {
+  text-align: center;
+  padding: 40px 20px 20px;
+  position: relative;
+}
+
+.title-glitch {
+  font-family: 'Press Start 2P', monospace;
+  font-size: clamp(14px, 3vw, 26px);
+  color: var(--cyan);
+  text-shadow:
+    0 0 10px var(--cyan),
+    0 0 20px var(--cyan),
+    0 0 40px rgba(0,255,255,0.5);
+  position: relative;
+  display: inline-block;
+  animation: glitch-anim 8s infinite;
+  line-height: 1.6;
+}
+
+@keyframes glitch-anim {
+  0%,95%,100% { transform: none; text-shadow: 0 0 10px var(--cyan), 0 0 20px var(--cyan); }
+  96% { transform: skew(-2deg) translateX(3px); text-shadow: -2px 0 var(--magenta), 2px 0 var(--cyan); clip-path: polygon(0 30%, 100% 30%, 100% 50%, 0 50%); }
+  97% { transform: skew(1deg) translateX(-2px); text-shadow: 2px 0 var(--green), -2px 0 var(--magenta); }
+  98% { transform: skew(-1deg) translateX(4px); text-shadow: 3px 0 var(--red), -3px 0 var(--cyan); }
+  99% { transform: none; text-shadow: 0 0 10px var(--cyan), 0 0 40px var(--cyan); }
+}
+
+.subtitle {
+  font-family: 'Press Start 2P', monospace;
+  font-size: clamp(7px, 1.5vw, 11px);
+  color: var(--magenta);
+  text-shadow: 0 0 15px var(--magenta);
+  margin-top: 16px;
+  margin-bottom: 10px;
+  letter-spacing: 1px;
+  line-height: 2;
+}
+
+.insert-coin {
+  font-family: 'VT323', monospace;
+  font-size: 20px;
+  color: var(--yellow);
+  animation: blink 1.2s infinite;
+  letter-spacing: 3px;
+}
+
+/* ─── SCORE PANEL ─── */
+.score-panel {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  justify-content: center;
+  margin: 24px 0;
+}
+
+.score-box {
+  border: 2px solid var(--green);
+  padding: 12px 20px;
+  font-family: 'Press Start 2P', monospace;
+  font-size: 10px;
+  color: var(--green);
+  text-shadow: 0 0 10px var(--green);
+  background: rgba(0,255,65,0.05);
+  min-width: 180px;
+  text-align: center;
+}
+
+.score-val {
+  font-size: 20px;
+  color: var(--yellow);
+  text-shadow: 0 0 15px var(--yellow);
+  display: block;
+  margin-top: 8px;
+}
+
+/* ─── PROGRESS BAR ─── */
+.progress-section {
+  margin: 20px 0 30px;
+  padding: 20px;
+  border: 2px solid var(--cyan);
+  background: rgba(0,255,255,0.03);
+  box-shadow: 0 0 20px rgba(0,255,255,0.1);
+}
+
+.progress-label {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 9px;
+  color: var(--cyan);
+  margin-bottom: 12px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.progress-bar-outer {
+  height: 28px;
+  background: #001a1a;
+  border: 2px solid var(--cyan);
+  position: relative;
+  overflow: hidden;
+}
+
+.progress-bar-inner {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, var(--green), var(--cyan));
+  transition: width 0.6s cubic-bezier(0.4,0,0.2,1);
+  box-shadow: 0 0 15px var(--cyan);
+  position: relative;
+}
+
+.progress-bar-inner::after {
+  content: '';
+  position: absolute;
+  top: 0; right: 0;
+  width: 20px; height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4));
+  animation: shimmer 1.5s infinite;
+}
+
+@keyframes shimmer {
+  0% { opacity: 0; } 50% { opacity: 1; } 100% { opacity: 0; }
+}
+
+.progress-segments {
+  display: flex;
+  margin-top: 6px;
+  gap: 2px;
+}
+
+.progress-seg {
+  flex: 1;
+  height: 6px;
+  background: #001a00;
+  border: 1px solid #003300;
+  transition: background 0.3s, box-shadow 0.3s;
+}
+
+.progress-seg.active {
+  background: var(--green);
+  box-shadow: 0 0 8px var(--green);
+}
+
+/* ─── SECTION TITLES ─── */
+.section-title {
+  font-family: 'Press Start 2P', monospace;
+  font-size: clamp(9px, 1.8vw, 14px);
+  color: var(--yellow);
+  text-shadow: 0 0 15px var(--yellow);
+  text-align: center;
+  margin: 40px 0 24px;
+  padding: 12px;
+  border-top: 2px solid var(--yellow);
+  border-bottom: 2px solid var(--yellow);
+  position: relative;
+}
+
+.section-title::before {
+  content: '▶ ';
+  color: var(--magenta);
+}
+
+.section-title::after {
+  content: ' ◀';
+  color: var(--magenta);
+}
+
+/* ─── THREAT CARDS ─── */
+.cards-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 16px;
+  margin-bottom: 40px;
+}
+
+.threat-card {
+  background: var(--card-bg);
+  border: 2px solid var(--dim);
+  padding: 20px;
+  cursor: pointer;
+  transition: all 0.15s;
+  position: relative;
+  overflow: hidden;
+  user-select: none;
+}
+
+.threat-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: -100%;
+  width: 100%; height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(0,255,255,0.06), transparent);
+  transition: left 0.4s;
+}
+
+.threat-card:hover::before { left: 100%; }
+
+.threat-card:hover {
+  border-color: var(--cyan);
+  box-shadow: 0 0 20px rgba(0,255,255,0.3), inset 0 0 10px rgba(0,255,255,0.05);
+  transform: translateY(-2px) scale(1.01);
+}
+
+.threat-card.visited {
+  border-color: var(--green);
+  background: rgba(0,255,65,0.04);
+}
+
+.threat-card.visited::after {
+  content: '✓ ACQUIS';
+  position: absolute;
+  top: 8px; right: 8px;
+  font-family: 'Press Start 2P', monospace;
+  font-size: 7px;
+  color: var(--green);
+  text-shadow: 0 0 8px var(--green);
+}
+
+.card-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.card-icon {
+  font-size: 32px;
+  line-height: 1;
+  filter: drop-shadow(0 0 6px rgba(0,255,255,0.6));
+}
+
+.card-num {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 8px;
+  color: var(--magenta);
+  text-shadow: 0 0 8px var(--magenta);
+}
+
+.card-title {
+  font-family: 'Press Start 2P', monospace;
+  font-size: clamp(7px, 1.2vw, 9px);
+  color: var(--cyan);
+  text-shadow: 0 0 8px rgba(0,255,255,0.5);
+  line-height: 1.6;
+  margin-bottom: 10px;
+}
+
+.card-desc {
+  font-family: 'VT323', monospace;
+  font-size: 18px;
+  color: #88ccaa;
+  line-height: 1.4;
+  margin-bottom: 12px;
+}
+
+.card-tip {
+  font-family: 'VT323', monospace;
+  font-size: 16px;
+  color: var(--yellow);
+  border-left: 3px solid var(--yellow);
+  padding-left: 10px;
+  line-height: 1.4;
+}
+
+.card-pts {
+  position: absolute;
+  bottom: 8px; right: 10px;
+  font-family: 'Press Start 2P', monospace;
+  font-size: 7px;
+  color: var(--dim);
+}
+
+.threat-card:not(.visited) .card-pts-new { display: inline; }
+.threat-card.visited .card-pts-new { display: none; }
+
+/* ─── DETAIL PANEL (expanded card) ─── */
+.detail-overlay {
+  display: none;
+  position: fixed;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  background: rgba(0,0,0,0.9);
+  z-index: 5000;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.detail-overlay.active { display: flex; }
+
+.detail-box {
+  max-width: 600px;
+  width: 100%;
+  border: 3px solid var(--cyan);
+  background: #020215;
+  padding: 30px;
+  box-shadow: 0 0 50px rgba(0,255,255,0.3);
+  position: relative;
+  max-height: 80vh;
+  overflow-y: auto;
+}
+
+.detail-close {
+  position: absolute;
+  top: 12px; right: 12px;
+  font-family: 'Press Start 2P', monospace;
+  font-size: 10px;
+  color: var(--red);
+  cursor: pointer;
+  background: transparent;
+  border: 2px solid var(--red);
+  padding: 6px 10px;
+}
+
+.detail-close:hover { background: var(--red); color: #000; }
+
+.detail-icon { font-size: 48px; text-align: center; margin-bottom: 16px; }
+.detail-title {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 11px;
+  color: var(--cyan);
+  text-shadow: 0 0 10px var(--cyan);
+  margin-bottom: 16px;
+  text-align: center;
+  line-height: 1.8;
+}
+
+.detail-content {
+  font-family: 'VT323', monospace;
+  font-size: 20px;
+  color: var(--text);
+  line-height: 1.5;
+}
+
+.detail-content h4 {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 8px;
+  color: var(--yellow);
+  margin: 14px 0 8px;
+}
+
+.detail-content ul { padding-left: 20px; }
+.detail-content ul li { margin-bottom: 6px; color: #aaddaa; }
+.detail-content .highlight { color: var(--magenta); font-weight: bold; }
+.detail-content .good { color: var(--green); }
+.detail-content .bad { color: var(--red); }
+
+/* ─── ALERT TICKER ─── */
+.alert-bar {
+  background: rgba(255,0,64,0.1);
+  border: 2px solid var(--red);
+  padding: 10px 16px;
+  margin: 20px 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  overflow: hidden;
+}
+
+.alert-label {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 8px;
+  color: var(--red);
+  text-shadow: 0 0 10px var(--red);
+  white-space: nowrap;
+  animation: blink 0.8s infinite;
+}
+
+.alert-text {
+  font-family: 'VT323', monospace;
+  font-size: 18px;
+  color: var(--red);
+  animation: scroll-alert 20s linear infinite;
+  white-space: nowrap;
+}
+
+@keyframes scroll-alert {
+  0% { transform: translateX(100%); }
+  100% { transform: translateX(-200%); }
+}
+
+/* ─── QUIZ SECTION ─── */
+.quiz-container {
+  border: 3px solid var(--magenta);
+  padding: 30px;
+  background: rgba(255,0,255,0.03);
+  box-shadow: 0 0 30px rgba(255,0,255,0.1);
+  margin-bottom: 40px;
+}
+
+.quiz-question {
+  display: none;
+}
+
+.quiz-question.active { display: block; }
+
+.q-num {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 8px;
+  color: var(--magenta);
+  margin-bottom: 8px;
+}
+
+.q-text {
+  font-family: 'Press Start 2P', monospace;
+  font-size: clamp(8px, 1.4vw, 11px);
+  color: var(--cyan);
+  margin-bottom: 24px;
+  line-height: 1.8;
+}
+
+.q-options {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+.q-btn {
+  font-family: 'VT323', monospace;
+  font-size: 20px;
+  padding: 12px 18px;
+  background: #040420;
+  border: 2px solid #224422;
+  color: var(--text);
+  cursor: pointer;
+  text-align: left;
+  transition: all 0.1s;
+  position: relative;
+  overflow: hidden;
+}
+
+.q-btn:hover:not(:disabled) {
+  border-color: var(--cyan);
+  color: var(--cyan);
+  box-shadow: 0 0 12px rgba(0,255,255,0.3);
+}
+
+.q-btn.correct { border-color: var(--green); background: rgba(0,255,65,0.1); color: var(--green); }
+.q-btn.wrong { border-color: var(--red); background: rgba(255,0,64,0.1); color: var(--red); }
+.q-btn:disabled { cursor: default; }
+
+.q-feedback {
+  display: none;
+  font-family: 'VT323', monospace;
+  font-size: 20px;
+  padding: 14px;
+  margin-top: 12px;
+  border-left: 4px solid;
+  line-height: 1.5;
+}
+
+.q-feedback.correct { border-color: var(--green); color: var(--green); background: rgba(0,255,65,0.05); }
+.q-feedback.wrong { border-color: var(--red); color: #ff6688; background: rgba(255,0,64,0.05); }
+
+.q-next {
+  display: none;
+  font-family: 'Press Start 2P', monospace;
+  font-size: 9px;
+  padding: 12px 24px;
+  background: transparent;
+  border: 2px solid var(--yellow);
+  color: var(--yellow);
+  cursor: pointer;
+  margin-top: 12px;
+}
+
+.q-next:hover { background: var(--yellow); color: #000; }
+
+/* ─── QUIZ RESULT ─── */
+.quiz-result {
+  display: none;
+  text-align: center;
+  padding: 30px;
+}
+
+.quiz-result.active { display: block; }
+
+.badge-container {
+  margin: 20px auto;
+  width: 200px;
+  height: 200px;
+  border: 4px solid var(--yellow);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  background: radial-gradient(circle, rgba(255,255,0,0.1), transparent);
+  box-shadow: 0 0 40px var(--yellow), inset 0 0 20px rgba(255,255,0,0.1);
+  animation: badge-pulse 2s infinite;
+}
+
+@keyframes badge-pulse {
+  0%,100% { box-shadow: 0 0 30px var(--yellow); }
+  50% { box-shadow: 0 0 60px var(--yellow), 0 0 100px rgba(255,255,0,0.3); }
+}
+
+.badge-icon { font-size: 48px; }
+.badge-title {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 8px;
+  color: var(--yellow);
+  text-align: center;
+  margin-top: 8px;
+  line-height: 1.8;
+}
+
+.result-score {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 14px;
+  color: var(--cyan);
+  margin: 20px 0;
+  text-shadow: 0 0 15px var(--cyan);
+}
+
+.result-msg {
+  font-family: 'VT323', monospace;
+  font-size: 22px;
+  color: var(--text);
+  margin-bottom: 20px;
+  line-height: 1.5;
+}
+
+/* ─── PIXEL ART CORNER ─── */
+.pixel-art-corner {
+  position: fixed;
+  bottom: 80px;
+  right: 16px;
+  z-index: 100;
+  font-family: 'VT323', monospace;
+  font-size: 11px;
+  color: var(--green);
+  line-height: 1.1;
+  white-space: pre;
+  text-shadow: 0 0 8px var(--green);
+  animation: float-art 3s ease-in-out infinite;
+  pointer-events: none;
+}
+
+@keyframes float-art {
+  0%,100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
+}
+
+/* ─── CONTROLS BAR ─── */
+.controls-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: center;
+  margin: 20px 0 30px;
+}
+
+.ctrl-btn {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 8px;
+  padding: 10px 16px;
+  background: transparent;
+  cursor: pointer;
+  transition: all 0.1s;
+  letter-spacing: 1px;
+}
+
+.ctrl-btn.red { border: 2px solid var(--red); color: var(--red); }
+.ctrl-btn.red:hover { background: var(--red); color: #000; }
+
+.ctrl-btn.cyan { border: 2px solid var(--cyan); color: var(--cyan); }
+.ctrl-btn.cyan:hover { background: var(--cyan); color: #000; }
+
+.ctrl-btn.green { border: 2px solid var(--green); color: var(--green); }
+.ctrl-btn.green:hover { background: var(--green); color: #000; }
+
+/* ─── MARQUEE TICKER ─── */
+.marquee-wrapper {
+  position: fixed;
+  bottom: 0; left: 0;
+  width: 100%;
+  background: #000;
+  border-top: 2px solid var(--cyan);
+  padding: 8px 0;
+  z-index: 200;
+  overflow: hidden;
+}
+
+.marquee-inner {
+  display: flex;
+  gap: 0;
+}
+
+.marquee-track {
+  display: flex;
+  animation: marquee-scroll 40s linear infinite;
+  white-space: nowrap;
+}
+
+.marquee-track span {
+  font-family: 'VT323', monospace;
+  font-size: 18px;
+  color: var(--green);
+  padding: 0 40px;
+}
+
+.marquee-track span::before {
+  content: '► ';
+  color: var(--cyan);
+}
+
+@keyframes marquee-scroll {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+
+/* ─── CHEATSHEET ─── */
+.cheatsheet {
+  border: 2px dashed var(--magenta);
+  padding: 20px;
+  margin: 40px 0;
+  background: rgba(255,0,255,0.02);
+}
+
+.cheat-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.cheat-item {
+  font-family: 'VT323', monospace;
+  font-size: 17px;
+  color: #aaaacc;
+  padding: 6px 10px;
+  border-left: 2px solid var(--magenta);
+  line-height: 1.4;
+}
+
+.cheat-item strong { color: var(--cyan); }
+
+/* ─── LEVEL BADGE ─── */
+.level-badge {
+  display: inline-block;
+  font-family: 'Press Start 2P', monospace;
+  font-size: 9px;
+  padding: 8px 16px;
+  border: 2px solid;
+  margin-left: 10px;
+}
+
+/* ─── NOTIFICATION TOAST ─── */
+.toast {
+  position: fixed;
+  top: 20px;
+  left: 50%;
+  transform: translateX(-50%) translateY(-100px);
+  background: #020215;
+  border: 2px solid var(--green);
+  padding: 12px 24px;
+  font-family: 'Press Start 2P', monospace;
+  font-size: 9px;
+  color: var(--green);
+  z-index: 9000;
+  transition: transform 0.4s cubic-bezier(0.4,0,0.2,1);
+  text-shadow: 0 0 10px var(--green);
+  box-shadow: 0 0 20px rgba(0,255,65,0.4);
+  text-align: center;
+  white-space: nowrap;
+}
+
+.toast.show { transform: translateX(-50%) translateY(0); }
+
+/* ─── COMBO DISPLAY ─── */
+.combo-display {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 10px;
+  color: var(--orange);
+  text-align: center;
+  height: 24px;
+  text-shadow: 0 0 12px var(--orange);
+  transition: opacity 0.5s;
+}
+
+/* ─── FOOTER ─── */
+footer {
+  text-align: center;
+  padding: 20px;
+  font-family: 'VT323', monospace;
+  font-size: 16px;
+  color: #334433;
+  border-top: 1px solid #112211;
+  margin-top: 40px;
+}
+
+/* ─── SCROLLBAR ─── */
+::-webkit-scrollbar { width: 8px; }
+::-webkit-scrollbar-track { background: #000; }
+::-webkit-scrollbar-thumb { background: var(--green); }
+
+/* ─── RESPONSIVE ─── */
+@media (max-width: 600px) {
+  .cards-grid { grid-template-columns: 1fr; }
+  .quiz-container { padding: 16px; }
+  .pixel-art-corner { display: none; }
+  .boot-logo { font-size: 11px; }
+}
+</style>
+</head>
+<body>
+
+<div class="pixel-grid"></div>
+
+<!-- ─── BOOT MODAL ─── -->
+<div id="boot-modal">
+  <div class="boot-screen">
+    <div class="boot-logo">
+  ██████╗██╗   ██╗██████╗ ███████╗██████╗
+ ██╔════╝╚██╗ ██╔╝██╔══██╗██╔════╝██╔══██╗
+ ██║      ╚████╔╝ ██████╔╝█████╗  ██████╔╝
+ ██║       ╚██╔╝  ██╔══██╗██╔══╝  ██╔══██╗
+ ╚██████╗   ██║   ██████╔╝███████╗██║  ██║
+  ╚═════╝   ╚═╝   ╚═════╝ ╚══════╝╚═╝  ╚═╝</div>
+    <div class="boot-title">CYBER SENTINEL 1995<br>ÉDITION DELUXE</div>
+    <div class="boot-text">
+      INITIALISATION SYSTÈME...<br>
+      <span id="boot-progress"></span><br>
+      BIENVENUE DANS LE <span style="color:var(--cyan)">CYBER LABO 1995</span>.<br>
+      APPRENDS À DÉFENDRE TES DONNÉES.<br>
+      MISSION : MAÎTRISER LES 12 LOIS DU CYBERESPACE.<br><br>
+      <span class="blink">▌</span> PRÊT(E) À ENTRER ?
+    </div>
+    <div class="boot-loading" id="boot-loading-text">CHARGEMENT : <span>0%</span></div>
+    <button class="btn-enter" onclick="enterSite()" id="btn-enter" disabled>[ ENTRER ]</button>
+  </div>
+</div>
+
+<!-- ─── TOAST NOTIFICATION ─── -->
+<div class="toast" id="toast"></div>
+
+<!-- ─── PIXEL ART CORNER ─── -->
+<div class="pixel-art-corner" id="pixel-art">
+  ╔══╗
+  ║  ║
+  ╚╦╗║ ◄ SHIELD
+   ╚╝╝
+  ▓▓▓▓
+ ▓ OK ▓
+  ▓▓▓▓</div>
+
+<!-- ─── DETAIL OVERLAY ─── -->
+<div class="detail-overlay" id="detail-overlay">
+  <div class="detail-box">
+    <button class="detail-close" onclick="closeDetail()">✕ FERMER</button>
+    <div class="detail-icon" id="d-icon"></div>
+    <div class="detail-title" id="d-title"></div>
+    <div class="detail-content" id="d-content"></div>
+  </div>
+</div>
+
+<!-- ─── MAIN CONTENT ─── -->
+<div id="main-content" style="display:none">
+
+  <header>
+    <div class="title-glitch">CYBER SENTINEL 1995</div>
+    <div class="subtitle">12 ENJEUX. 1 MISSION : DEVENIR CYBER RESPONSABLE.</div>
+    <div class="insert-coin">▶ INSERT COIN TO LEARN ◀</div>
+  </header>
+
+  <!-- SCORE PANEL -->
+  <div class="score-panel">
+    <div class="score-box">
+      SCORE<br>
+      <span class="score-val" id="score-display">0</span> / 100 PTS
+    </div>
+    <div class="score-box">
+      CARTES VUES<br>
+      <span class="score-val" id="cards-display">0</span> / 12
+    </div>
+    <div class="score-box">
+      QUIZ<br>
+      <span class="score-val" id="quiz-display">0</span> / 5 ✓
+    </div>
+    <div class="score-box">
+      NIVEAU<br>
+      <span class="score-val" id="level-display" style="font-size:12px">RECRUE</span>
+    </div>
+  </div>
+
+  <div class="combo-display" id="combo-display"></div>
+
+  <!-- PROGRESS -->
+  <div class="progress-section">
+    <div class="progress-label">
+      <span>⚡ NIVEAU DE SENSIBILISATION</span>
+      <span id="pct-label">0%</span>
+    </div>
+    <div class="progress-bar-outer">
+      <div class="progress-bar-inner" id="progress-bar"></div>
+    </div>
+    <div class="progress-segments" id="progress-segs"></div>
+  </div>
+
+  <!-- ALERT TICKER -->
+  <div class="alert-bar">
+    <span class="alert-label">⚠ ALERTE</span>
+    <span class="alert-text" id="alert-text">MENACES EN COURS • 3,4 MILLIARDS D'EMAILS PHISHING PAR JOUR • 1 RANSOMWARE TOUTES LES 11 SECONDES • 81% DES FUITES DUES À DES MOTS DE PASSE FAIBLES</span>
+  </div>
+
+  <!-- CONTROLS -->
+  <div class="controls-bar">
+    <button class="ctrl-btn cyan" onclick="toggleMute()" id="mute-btn">🔊 SON : ON</button>
+    <button class="ctrl-btn red" onclick="resetAll()">↺ RESET PARTIE</button>
+    <button class="ctrl-btn green" onclick="scrollToQuiz()">▶ ALLER AU QUIZ</button>
+  </div>
+
+  <!-- THREATS SECTION -->
+  <div class="section-title">MENACES &amp; BONNES PRATIQUES</div>
+  <p style="font-family:'VT323',monospace;font-size:18px;color:#668866;text-align:center;margin-bottom:20px">
+    CLIQUE SUR CHAQUE CARTE POUR GAGNER 5 PTS ET DÉCOUVRIR LES DÉTAILS.
+  </p>
+
+  <div class="cards-grid" id="cards-grid"></div>
+
+  <!-- CHEATSHEET -->
+  <div class="cheatsheet">
+    <div class="section-title" style="margin:0 0 10px;font-size:9px">📋 AIDE-MÉMOIRE RAPIDE – 12 RÈGLES D'OR</div>
+    <div class="cheat-grid" id="cheat-grid"></div>
+  </div>
+
+  <!-- QUIZ -->
+  <div class="section-title" id="quiz-anchor">MINI-QUIZ FINAL – TESTE TES CONNAISSANCES</div>
+  <p style="font-family:'VT323',monospace;font-size:18px;color:#668866;text-align:center;margin-bottom:20px">
+    5 QUESTIONS • 8 PTS PAR BONNE RÉPONSE • MAX 40 PTS
+  </p>
+
+  <div class="quiz-container" id="quiz-container">
+    <div id="quiz-questions"></div>
+    <div class="quiz-result" id="quiz-result"></div>
+  </div>
+
+  <!-- MARQUEE -->
+  <div class="marquee-wrapper">
+    <div class="marquee-inner">
+      <div class="marquee-track" id="marquee-track"></div>
+    </div>
+  </div>
+
+  <footer>
+    CYBER SENTINEL 1995 © ÉDITION PÉDAGOGIQUE | PROPULSÉ PAR LA WEB AUDIO API | PAS DE COOKIES, PAS DE TRACKING | TES DONNÉES T'APPARTIENNENT
+    <br><br>
+    <span style="color:#446644">© Dikesh UPRETY 2026 — CYBER SENTINEL 1995</span>
+  </footer>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════════
+//  DATA
+// ═══════════════════════════════════════════════════════
+const threats = [
+  {
+    id: 1,
+    icon: '🔒',
+    title: 'MOTS DE PASSE FAIBLES',
+    desc: '"123456" est le mot de passe le plus utilisé au monde. Il se craque en moins d\'1 seconde.',
+    tip: 'Utilise une phrase longue : "LeChatMange3Pizzas!" — 20+ caractères, majuscules, chiffres, symboles.',
+    detail: {
+      why: 'Les hackers utilisent des attaques par dictionnaire et force brute. Un mot de passe de 6 chiffres peut être cracké en 0,2 secondes.',
+      dos: ['Utiliser un gestionnaire de mots de passe (Bitwarden, 1Password)', 'Créer des mots de passe de 16+ caractères', 'Utiliser des phrases mnémotechniques', 'Ne jamais réutiliser le même mot de passe'],
+      donts: ['Ne jamais utiliser votre prénom, date de naissance', 'Éviter les mots du dictionnaire', 'Ne pas écrire vos mots de passe sur papier sans protection'],
+      stat: '81% des fuites de données sont causées par des mots de passe faibles ou volés.'
+    }
+  },
+  {
+    id: 2,
+    icon: '🎣',
+    title: 'HAMEÇONNAGE (PHISHING)',
+    desc: 'Un faux email de votre banque, un lien piégé, et vos identifiants sont volés en 1 clic.',
+    tip: 'Vérifie TOUJOURS l\'adresse email de l\'expéditeur et l\'URL avant de cliquer. En cas de doute, va directement sur le site officiel.',
+    detail: {
+      why: 'Le phishing représente 36% de toutes les violations de données. Les attaquants imitent parfaitement les vrais sites.',
+      dos: ['Vérifier l\'URL complète (ex: amaz0n.com ≠ amazon.com)', 'Signaler les emails suspects à votre IT/banque', 'Passer la souris sur les liens avant de cliquer', 'Utiliser un filtre anti-phishing dans votre navigateur'],
+      donts: ['Ne jamais cliquer sur "Votre compte sera suspendu !"', 'Ne pas ouvrir les pièces jointes inattendues (.exe, .zip)', 'Ne pas entrer vos identifiants si l\'URL est bizarre'],
+      stat: '3,4 milliards d\'emails de phishing sont envoyés chaque jour dans le monde.'
+    }
+  },
+  {
+    id: 3,
+    icon: '🔑',
+    title: 'DOUBLE AUTHENTIFICATION (2FA)',
+    desc: 'Le 2FA ajoute un 2ème verrou. Même si votre mot de passe est volé, l\'attaquant est bloqué.',
+    tip: 'Active le 2FA sur tous tes comptes importants. Préfère une app (Google Authenticator) au SMS.',
+    detail: {
+      why: 'Le 2FA bloque 99,9% des attaques automatisées selon Microsoft. Un code SMS dure 30 secondes et change à chaque fois.',
+      dos: ['Activer le 2FA sur email, banque, réseaux sociaux', 'Utiliser une app d\'authentification (Authy, Google Auth)', 'Conserver des codes de secours hors ligne', 'Envisager une clé physique (YubiKey) pour les comptes critiques'],
+      donts: ['Ne pas désactiver le 2FA "car c\'est pénible"', 'Ne jamais partager un code 2FA au téléphone', 'Éviter le 2FA par SMS pour les comptes très sensibles'],
+      stat: 'Le 2FA réduit le risque de compromission de compte de 99,9%.'
+    }
+  },
+  {
+    id: 4,
+    icon: '📀',
+    title: 'MISES À JOUR LOGICIELLES',
+    desc: 'Chaque mise à jour corrige des failles de sécurité que les hackers exploitent activement.',
+    tip: 'Active les mises à jour automatiques pour ton OS, navigateur et apps. Ne reporte pas !',
+    detail: {
+      why: 'WannaCry (2017) a infecté 200 000+ machines en exploitant une faille Windows déjà corrigée. Les utilisateurs n\'avaient pas mis à jour.',
+      dos: ['Activer les mises à jour automatiques partout', 'Mettre à jour les firmwares des équipements réseau', 'Supprimer les logiciels non maintenus', 'Vérifier régulièrement les applications mobiles'],
+      donts: ['Ne jamais ignorer les alertes de sécurité critiques', 'Ne pas utiliser Windows XP, IE ou Flash', 'Éviter les logiciels piratés (sans correctifs de sécurité)'],
+      stat: '60% des violations exploitent des vulnérabilités déjà corrigées mais non appliquées.'
+    }
+  },
+  {
+    id: 5,
+    icon: '👤',
+    title: 'PROTECTION DES DONNÉES PERSO',
+    desc: 'Chaque info partagée en ligne peut être croisée pour vous identifier, vous cibler ou vous nuire.',
+    tip: 'Minimise ta présence en ligne. Lis les politiques de confidentialité. Utilise un alias quand possible.',
+    detail: {
+      why: 'Le RGPD vous donne des droits (accès, suppression, portabilité). Vos données valent de l\'or pour les data brokers.',
+      dos: ['Vérifier les permissions des apps (micro, localisation)', 'Utiliser un email alias pour les inscriptions', 'Demander la suppression de vos données (droit à l\'oubli)', 'Utiliser un navigateur respectueux (Firefox, Brave)'],
+      donts: ['Ne pas tout partager sur les formulaires', 'Éviter de lier tous vos comptes à Google/Facebook', 'Ne jamais entrer vos vraies infos sur des sites inconnus'],
+      stat: 'En 2023, 353 millions de personnes ont été affectées par des fuites de données aux USA seuls.'
+    }
+  },
+  {
+    id: 6,
+    icon: '🦠',
+    title: 'RANSOMWARE & MALWARES',
+    desc: 'Un ransomware chiffre tous vos fichiers et exige une rançon. Vos photos, documents : perdus.',
+    tip: 'Ne clique JAMAIS sur des liens suspects. Télécharge uniquement depuis les sources officielles.',
+    detail: {
+      why: 'Les ransomwares coûtent 20 milliards $ par an. Les hôpitaux, mairies et entreprises en sont régulièrement victimes.',
+      dos: ['Maintenir un antivirus actif et à jour', 'Scanner les fichiers téléchargés avant ouverture', 'Sauvegarder régulièrement (règle 3-2-1)', 'Signaler toute infection à votre IT immédiatement'],
+      donts: ['Ne jamais ouvrir les pièces jointes .exe, .vbs, .js', 'Ne pas brancher de clés USB inconnues', 'Ne pas payer la rançon (aucune garantie de récupération)'],
+      stat: 'Une attaque ransomware a lieu toutes les 11 secondes dans le monde.'
+    }
+  },
+  {
+    id: 7,
+    icon: '🌐',
+    title: 'NAVIGATION SÉCURISÉE (HTTPS)',
+    desc: 'Un site HTTP transmet vos données en clair, lisibles par n\'importe qui sur le réseau.',
+    tip: 'Vérifie le 🔒 dans la barre d\'adresse. Évite le WiFi public pour vos opérations sensibles.',
+    detail: {
+      why: 'Sur un WiFi public, une attaque "man-in-the-middle" peut intercepter vos mots de passe et données bancaires en quelques secondes.',
+      dos: ['Toujours vérifier "https://" avant de saisir des infos', 'Utiliser un VPN sur les réseaux publics', 'Préférer les données mobiles (4G/5G) pour les paiements', 'Activer HTTPS-Only dans votre navigateur'],
+      donts: ['Ne jamais faire de virement bancaire sur WiFi café/hôtel', 'Ne pas ignorer les avertissements de certificat', 'Éviter les sites marqués "Non sécurisé" par votre navigateur'],
+      stat: '95% du trafic web mondial est désormais chiffré en HTTPS — mais attention aux faux sites HTTPS.'
+    }
+  },
+  {
+    id: 8,
+    icon: '💾',
+    title: 'SAUVEGARDES (BACKUPS)',
+    desc: 'Sans backup, une panne disque ou un ransomware efface en secondes des années de travail.',
+    tip: 'Règle 3-2-1 : 3 copies, 2 supports différents, 1 hors site (cloud ou disque externe chez soi).',
+    detail: {
+      why: 'Sans sauvegarde récente, le ransomware gagne. 60% des sauvegardes ne sont jamais testées et échouent quand on en a besoin.',
+      dos: ['Automatiser les sauvegardes quotidiennes', 'Tester régulièrement la restauration', 'Stocker une copie chiffrée hors site', 'Utiliser le versioning (garder plusieurs versions)'],
+      donts: ['Ne pas compter uniquement sur la corbeille/poubelle', 'Éviter de stocker backup et original sur le même disque', 'Ne jamais oublier de vérifier que la sauvegarde fonctionne'],
+      stat: 'Le coût moyen d\'un incident sans backup est 5x supérieur au coût d\'une bonne stratégie de sauvegarde.'
+    }
+  },
+  {
+    id: 9,
+    icon: '🎭',
+    title: 'INGÉNIERIE SOCIALE',
+    desc: 'L\'attaquant se fait passer pour un collègue, un technicien ou votre banque pour vous manipuler.',
+    tip: 'Vérification systématique : rappelle toujours via un numéro OFFICIEL. L\'urgence est une manipulation.',
+    detail: {
+      why: 'Kevin Mitnick, légende du hacking, disait que l\'humain est le maillon le plus faible de la sécurité. L\'ingénierie sociale contourne toute technologie.',
+      dos: ['Vérifier l\'identité par un canal séparé avant d\'agir', 'Former et sensibiliser régulièrement les équipes', 'Instaurer un protocole de vérification pour les virements', 'Se méfier des demandes "urgentes et confidentielles"'],
+      donts: ['Ne jamais donner son mot de passe au téléphone (même à l\'IT)', 'Ne pas agir sous pression émotionnelle ou temporelle', 'Ne pas laisser entrer quelqu\'un derrière vous (tailgating)'],
+      stat: '98% des cyberattaques impliquent une forme d\'ingénierie sociale.'
+    }
+  },
+  {
+    id: 10,
+    icon: '👑',
+    title: 'GESTION DES ACCÈS & PRIVILÈGES',
+    desc: 'Travailler en admin au quotidien, c\'est comme conduire avec une bombe dans le coffre : très risqué.',
+    tip: 'Utilise un compte standard au quotidien. N\'accorde les droits admin qu\'exceptionnellement.',
+    detail: {
+      why: 'Le principe du moindre privilège limite les dégâts en cas d\'infection. Un malware s\'exécutant en admin peut tout détruire instantanément.',
+      dos: ['Créer des comptes utilisateurs séparés pour usage courant', 'Auditer régulièrement les droits d\'accès', 'Appliquer le moindre privilège partout', 'Révoquer immédiatement les accès des ex-employés'],
+      donts: ['Ne jamais partager des comptes admin entre plusieurs personnes', 'Ne pas laisser des accès ouverts "pour faire vite"', 'Éviter les mots de passe par défaut sur les systèmes'],
+      stat: 'Les comptes avec trop de privilèges sont impliqués dans 80% des violations internes.'
+    }
+  },
+  {
+    id: 11,
+    icon: '📱',
+    title: 'CONFIDENTIALITÉ RÉSEAUX SOCIAUX',
+    desc: 'Chaque post public est une information pour un stalker, un concurrent ou un voleur d\'identité.',
+    tip: 'Mets tes comptes en PRIVÉ. Ne publie pas ta localisation en temps réel. Limite tes amis.',
+    detail: {
+      why: 'Les criminels utilisent l\'OSINT (Open Source Intelligence) pour reconstruire votre vie à partir de vos posts publics.',
+      dos: ['Passer tous les comptes en mode privé', 'Refuser les demandes d\'inconnus', 'Désactiver la géolocalisation sur les photos', 'Auditer vos anciennes publications'],
+      donts: ['Ne pas poster votre adresse, lieu de travail, habitudes', 'Éviter de publier en temps réel que vous êtes absent de chez vous', 'Ne jamais partager des billets, cartes d\'embarquement (codes QR)'],
+      stat: 'Les profils publics permettent de reconstruire votre vie complète en moins de 30 minutes via l\'OSINT.'
+    }
+  },
+  {
+    id: 12,
+    icon: '🧩',
+    title: 'NAVIGATEUR & EXTENSIONS',
+    desc: 'Une extension malveillante peut lire tous vos mots de passe et intercepter vos sessions bancaires.',
+    tip: 'N\'installe que des extensions de confiance avec peu d\'autorisations. Moins c\'est mieux.',
+    detail: {
+      why: 'Des extensions Chrome populaires ont secrètement volé des cookies de session et des mots de passe de millions d\'utilisateurs.',
+      dos: ['Utiliser uBlock Origin pour bloquer les pubs/trackers', 'Lire les permissions demandées avant installation', 'Supprimer les extensions inutilisées régulièrement', 'Utiliser un navigateur à jour (Chrome/Firefox/Edge)'],
+      donts: ['Ne jamais installer des extensions proposées par des pop-ups', 'Éviter les "lecteurs PDF" ou "améliorateurs vidéo" inconnus', 'Ne pas ignorer les alertes "Cette extension peut lire vos données"'],
+      stat: 'En 2020, 3 millions d\'utilisateurs avaient installé des extensions Chrome malveillantes sans le savoir.'
+    }
+  }
+];
+
+const quizQuestions = [
+  {
+    q: 'Quel mot de passe est le PLUS sécurisé ?',
+    opts: ['P@ss1', 'motdepassefort', 'LeChatMange3Pizzas!', 'Admin2024'],
+    correct: 2,
+    ok: '✅ CORRECT ! "LeChatMange3Pizzas!" combine longueur (20 chars), majuscules, chiffres et symboles. C\'est une phrase mnémotechnique facile à retenir mais très difficile à cracker.',
+    ko: '❌ INCORRECT. Le meilleur mot de passe combine longueur maximale + majuscules + chiffres + symboles. "LeChatMange3Pizzas!" est 20x plus sûr que les autres.'
+  },
+  {
+    q: 'Vous recevez un email de "service@amaz0n-secure.com" vous demandant de confirmer votre carte. Que faites-vous ?',
+    opts: ['Cliquer sur le lien et entrer vos infos', 'Aller directement sur amazon.com dans votre navigateur', 'Répondre à l\'email pour confirmer', 'Appeler le numéro indiqué dans l\'email'],
+    correct: 1,
+    ok: '✅ EXACT ! Toujours aller directement sur le site officiel en tapant l\'URL vous-même. "amaz0n" (avec zéro) ≠ "amazon". C\'est du phishing classique.',
+    ko: '❌ PIÈGE ! L\'adresse "amaz0n-secure.com" est un faux site. La seule bonne réaction : aller sur amazon.com vous-même, sans cliquer sur le lien.'
+  },
+  {
+    q: 'Votre banque vous demande votre code 2FA par téléphone car "votre compte est menacé". Que faites-vous ?',
+    opts: ['Donner le code, c\'est urgent', 'Raccrocher et appeler le numéro officiel de votre banque', 'Attendre et voir', 'Donner le code puis changer votre mot de passe'],
+    correct: 1,
+    ok: '✅ PARFAIT ! Une vraie banque ne vous demandera JAMAIS votre code 2FA par téléphone. L\'urgence est une technique de manipulation. Raccrocher et rappeler via le numéro au dos de votre carte.',
+    ko: '❌ DANGER ! C\'est de l\'ingénierie sociale. Les codes 2FA ne se partagent JAMAIS. Raccrochez immédiatement et contactez votre banque via son numéro officiel.'
+  },
+  {
+    q: 'Windows vous demande de redémarrer pour appliquer des mises à jour importantes. Que faites-vous ?',
+    opts: ['Cliquer sur "Reporter" indéfiniment', 'Éteindre l\'ordinateur brutalement', 'Sauvegarder et redémarrer dès que possible', 'Désactiver les mises à jour automatiques'],
+    correct: 2,
+    ok: '✅ BIEN JOUÉ ! Les mises à jour de sécurité corrigent des failles actives. Reporter c\'est laisser une porte ouverte aux hackers. Redémarrez au plus vite.',
+    ko: '❌ ERREUR. Chaque jour sans mise à jour est un jour de risque supplémentaire. L\'attaque WannaCry exploitait une faille Windows DÉJÀ corrigée mais que les gens n\'avaient pas appliquée.'
+  },
+  {
+    q: 'Vous recevez un fichier "INVOICE_2024.exe" par email d\'un inconnu. Que faites-vous ?',
+    opts: ['L\'ouvrir pour voir ce que c\'est', 'L\'envoyer à l\'IT/antivirus puis supprimer', 'Le supprimer immédiatement sans l\'ouvrir', 'L\'ouvrir mais surveiller ce qui se passe'],
+    correct: 2,
+    ok: '✅ EXCELLENT ! Un .exe d\'inconnu = menace. La suppression immédiate est la meilleure option. Vous évitez ainsi un ransomware potentiel. Signalez-le à votre équipe IT si c\'est en contexte pro.',
+    ko: '❌ RISQUE MAJEUR ! Un fichier .exe d\'un inconnu est presque certainement un malware. Ne JAMAIS ouvrir. Supprimer immédiatement. Une seconde d\'inattention peut coûter tous vos fichiers.'
+  }
+];
+
+const tips = [
+  '🔒 Utilise un gestionnaire de mots de passe — 1 mot de passe unique par site !',
+  '🎣 L\'urgence dans un email = signe de phishing — prends le temps de vérifier !',
+  '🔑 Active le 2FA partout — c\'est 99,9% d\'attaques bloquées en plus !',
+  '📀 Mises à jour = porte blindée — chaque update ferme une faille de sécurité !',
+  '👤 Tes données perso valent de l\'or — minimise ce que tu partages en ligne !',
+  '🦠 Ransomware = vos fichiers chiffrés contre rançon — backups obligatoires !',
+  '🌐 Vérifie le 🔒 et "https://" avant d\'entrer des données sensibles !',
+  '💾 Règle 3-2-1 : 3 copies, 2 supports, 1 hors-site — sauvegardez maintenant !',
+  '🎭 Quelqu\'un se présente comme votre IT par tel ? Vérifiez via un canal officiel !',
+  '👑 Compte admin au quotidien = bombe à retardement — utilise un compte standard !',
+  '📱 Profil public = OSINT gratuit pour les hackers — passe en mode privé !',
+  '🧩 Moins d\'extensions = moins de risques — désinstalle ce que tu n\'utilises pas !'
+];
+
+// ═══════════════════════════════════════════════════════
+//  STATE
+// ═══════════════════════════════════════════════════════
+let state = {
+  score: 0,
+  cardsVisited: new Set(),
+  quizAnswered: 0,
+  quizCorrect: 0,
+  muted: false,
+  quizCurrentQ: 0,
+  quizDone: false,
+  combo: 0
+};
+
+// ═══════════════════════════════════════════════════════
+//  AUDIO
+// ═══════════════════════════════════════════════════════
+const AudioCtx = window.AudioContext || window.webkitAudioContext;
+let audioCtx = null;
+
+function getAudioCtx() {
+  if (!audioCtx) audioCtx = new AudioCtx();
+  return audioCtx;
+}
+
+function playTone(freq, type, duration, vol=0.3) {
+  if (state.muted) return;
+  try {
+    const ctx = getAudioCtx();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, ctx.currentTime);
+    gain.gain.setValueAtTime(vol, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
+    osc.start(ctx.currentTime);
+    osc.stop(ctx.currentTime + duration);
+  } catch(e) {}
+}
+
+function playBip() {
+  playTone(523, 'square', 0.1, 0.2);
+  setTimeout(() => playTone(659, 'square', 0.1, 0.2), 80);
+}
+
+function playWin() {
+  [523,659,784,1047].forEach((f,i) => setTimeout(() => playTone(f, 'square', 0.15, 0.25), i*80));
+}
+
+function playBuzzer() {
+  playTone(150, 'sawtooth', 0.3, 0.35);
+  setTimeout(() => playTone(100, 'sawtooth', 0.3, 0.35), 150);
+}
+
+function playLevelUp() {
+  [523,659,784,1047,1319].forEach((f,i) => setTimeout(() => playTone(f, 'square', 0.2, 0.3), i*60));
+}
+
+// ═══════════════════════════════════════════════════════
+//  BOOT SEQUENCE
+// ═══════════════════════════════════════════════════════
+const bootLines = [
+  'CHARGEMENT DU PARE-FEU...',
+  'SCAN ANTIVIRUS EN COURS...',
+  'INITIALISATION DU CHIFFREMENT...',
+  'VÉRIFICATION DES CERTIFICATS...',
+  'CONNEXION SÉCURISÉE ÉTABLIE...',
+  'MODULES DE SENSIBILISATION : OK'
+];
+
+let bootIdx = 0;
+const bootTextEl = document.getElementById('boot-progress');
+const bootLoadEl = document.getElementById('boot-loading-text');
+
+function bootStep() {
+  if (bootIdx < bootLines.length) {
+    bootTextEl.textContent = bootLines[bootIdx];
+    const pct = Math.round((bootIdx+1)/bootLines.length*100);
+    bootLoadEl.innerHTML = `CHARGEMENT : <span>${pct}%</span>`;
+    bootIdx++;
+    setTimeout(bootStep, 350 + Math.random() * 200);
+  } else {
+    document.getElementById('btn-enter').disabled = false;
+    document.getElementById('btn-enter').textContent = '[ ► ENTRER ◄ ]';
+  }
+}
+
+setTimeout(bootStep, 500);
+
+function enterSite() {
+  playLevelUp();
+  const modal = document.getElementById('boot-modal');
+  modal.style.transition = 'opacity 0.8s';
+  modal.style.opacity = '0';
+  setTimeout(() => {
+    modal.style.display = 'none';
+    document.getElementById('main-content').style.display = 'block';
+    initSite();
+    showToast('BIENVENUE ! COMMENCE PAR LES CARTES POUR GAGNER DES POINTS !');
+  }, 800);
+}
+
+// ═══════════════════════════════════════════════════════
+//  INIT
+// ═══════════════════════════════════════════════════════
+function initSite() {
+  buildProgressSegs();
+  buildCards();
+  buildCheatsheet();
+  buildQuiz();
+  buildMarquee();
+  animatePixelArt();
+}
+
+function buildProgressSegs() {
+  const container = document.getElementById('progress-segs');
+  for (let i = 0; i < 20; i++) {
+    const seg = document.createElement('div');
+    seg.className = 'progress-seg';
+    seg.id = `seg-${i}`;
+    container.appendChild(seg);
+  }
+}
+
+// ═══════════════════════════════════════════════════════
+//  CARDS
+// ═══════════════════════════════════════════════════════
+function buildCards() {
+  const grid = document.getElementById('cards-grid');
+  threats.forEach(t => {
+    const card = document.createElement('div');
+    card.className = 'threat-card';
+    card.id = `card-${t.id}`;
+    card.innerHTML = `
+      <div class="card-header">
+        <div class="card-icon">${t.icon}</div>
+        <div>
+          <div class="card-num">#${String(t.id).padStart(2,'0')}</div>
+          <div class="card-title">${t.title}</div>
+        </div>
+      </div>
+      <div class="card-desc">${t.desc}</div>
+      <div class="card-tip">💡 ${t.tip}</div>
+      <div class="card-pts"><span class="card-pts-new">+5 PTS</span></div>
+    `;
+    card.addEventListener('click', () => clickCard(t));
+    grid.appendChild(card);
+  });
+}
+
+function clickCard(t) {
+  const card = document.getElementById(`card-${t.id}`);
+  const isNew = !state.cardsVisited.has(t.id);
+  
+  playBip();
+  openDetail(t);
+
+  if (isNew) {
+    state.cardsVisited.add(t.id);
+    state.score += 5;
+    state.combo++;
+    card.classList.add('visited');
+    updateScore();
+    
+    if (state.combo >= 3) showCombo(state.combo);
+    showToast(`+5 PTS — ${t.title}`);
+    
+    if (state.cardsVisited.size === 12) {
+      setTimeout(() => showToast('🏆 TOUTES LES CARTES VISITÉES ! +60 PTS TOTAL !'), 1500);
+      playLevelUp();
+    }
+  } else {
+    state.combo = 0;
+  }
+}
+
+function openDetail(t) {
+  document.getElementById('d-icon').textContent = t.icon;
+  document.getElementById('d-title').textContent = t.title;
+  document.getElementById('d-content').innerHTML = `
+    <h4>POURQUOI C'EST CRITIQUE ?</h4>
+    <p>${t.detail.why}</p>
+    <p class="highlight" style="margin-top:8px">📊 STAT : ${t.detail.stat}</p>
+    <h4>✅ BONNES PRATIQUES</h4>
+    <ul>${t.detail.dos.map(d => `<li class="good">▶ ${d}</li>`).join('')}</ul>
+    <h4>❌ À ÉVITER</h4>
+    <ul>${t.detail.donts.map(d => `<li class="bad">✗ ${d}</li>`).join('')}</ul>
+  `;
+  document.getElementById('detail-overlay').classList.add('active');
+}
+
+function closeDetail() {
+  document.getElementById('detail-overlay').classList.remove('active');
+}
+
+document.getElementById('detail-overlay').addEventListener('click', (e) => {
+  if (e.target === document.getElementById('detail-overlay')) closeDetail();
+});
+
+// ═══════════════════════════════════════════════════════
+//  CHEATSHEET
+// ═══════════════════════════════════════════════════════
+function buildCheatsheet() {
+  const rules = [
+    ['🔒', 'Mot de passe unique et long par compte'],
+    ['🎣', 'Vérifie toujours l\'URL et l\'expéditeur'],
+    ['🔑', '2FA activé partout, surtout l\'email'],
+    ['📀', 'Mises à jour automatiques = ON'],
+    ['👤', 'Partage minimal de données perso'],
+    ['🦠', 'Jamais de .exe d\'une source inconnue'],
+    ['🌐', '🔒 https:// avant d\'entrer vos données'],
+    ['💾', '3 copies, 2 supports, 1 hors-site'],
+    ['🎭', 'Vérifier l\'identité via canal officiel'],
+    ['👑', 'Compte admin = usage exceptionnel'],
+    ['📱', 'Profils sociaux en mode PRIVÉ'],
+    ['🧩', 'Minimum d\'extensions, sources vérifiées']
+  ];
+  const grid = document.getElementById('cheat-grid');
+  rules.forEach(([icon, rule]) => {
+    const item = document.createElement('div');
+    item.className = 'cheat-item';
+    item.innerHTML = `<strong>${icon}</strong> ${rule}`;
+    grid.appendChild(item);
+  });
+}
+
+// ═══════════════════════════════════════════════════════
+//  QUIZ
+// ═══════════════════════════════════════════════════════
+function buildQuiz() {
+  const container = document.getElementById('quiz-questions');
+  quizQuestions.forEach((q, qi) => {
+    const div = document.createElement('div');
+    div.className = `quiz-question${qi === 0 ? ' active' : ''}`;
+    div.id = `q-${qi}`;
+    div.innerHTML = `
+      <div class="q-num">QUESTION ${qi+1} / ${quizQuestions.length}</div>
+      <div class="q-text">${q.q}</div>
+      <div class="q-options">
+        ${q.opts.map((o,oi) => `
+          <button class="q-btn" id="qb-${qi}-${oi}" onclick="answerQuiz(${qi},${oi})">
+            ${['A','B','C','D'][oi]}) ${o}
+          </button>
+        `).join('')}
+      </div>
+      <div class="q-feedback" id="qf-${qi}"></div>
+      <button class="q-next" id="qn-${qi}" onclick="nextQuestion(${qi})">
+        ${qi < quizQuestions.length - 1 ? '▶ QUESTION SUIVANTE' : '▶ VOIR MON SCORE'}
+      </button>
+    `;
+    container.appendChild(div);
+  });
+}
+
+function answerQuiz(qi, oi) {
+  const q = quizQuestions[qi];
+  const isCorrect = oi === q.correct;
+  const feedback = document.getElementById(`qf-${qi}`);
+  const nextBtn = document.getElementById(`qn-${qi}`);
+
+  // Disable all buttons
+  q.opts.forEach((_, i) => {
+    const btn = document.getElementById(`qb-${qi}-${i}`);
+    btn.disabled = true;
+    if (i === q.correct) btn.classList.add('correct');
+  });
+
+  if (isCorrect) {
+    document.getElementById(`qb-${qi}-${oi}`).classList.add('correct');
+    feedback.className = 'q-feedback correct';
+    feedback.textContent = q.ok;
+    state.score += 8;
+    state.quizCorrect++;
+    playWin();
+    showToast('+8 PTS — BONNE RÉPONSE !');
+  } else {
+    document.getElementById(`qb-${qi}-${oi}`).classList.add('wrong');
+    feedback.className = 'q-feedback wrong';
+    feedback.textContent = q.ko;
+    playBuzzer();
+  }
+
+  feedback.style.display = 'block';
+  nextBtn.style.display = 'inline-block';
+  state.quizAnswered++;
+  updateScore();
+}
+
+function nextQuestion(qi) {
+  document.getElementById(`q-${qi}`).classList.remove('active');
+  const next = qi + 1;
+  if (next < quizQuestions.length) {
+    document.getElementById(`q-${next}`).classList.add('active');
+    playBip();
+  } else {
+    showQuizResult();
+  }
+}
+
+function showQuizResult() {
+  document.getElementById('quiz-questions').style.display = 'none';
+  const result = document.getElementById('quiz-result');
+  result.classList.add('active');
+
+  const pct = Math.round(state.quizCorrect / quizQuestions.length * 100);
+  let msg, badge;
+
+  if (pct === 100) {
+    msg = '🏆 SCORE PARFAIT ! Tu es un(e) vrai(e) Cyber Expert ! Tes données sont entre de bonnes mains.';
+    badge = '🛡️';
+  } else if (pct >= 60) {
+    msg = '👍 BIEN JOUÉ ! Tu as une bonne base. Revois les thèmes où tu as échoué pour compléter ta formation.';
+    badge = '⭐';
+  } else {
+    msg = '💪 PAS MAL POUR UN DÉBUT ! Relis les 12 cartes et retente le quiz. La sensibilisation s\'apprend !';
+    badge = '📚';
+  }
+
+  result.innerHTML = `
+    <div class="section-title" style="font-size:10px">RÉSULTATS QUIZ</div>
+    <div class="badge-container">
+      <div class="badge-icon">${badge}</div>
+      <div class="badge-title">CYBER<br>EXPERT<br>1995</div>
+    </div>
+    <div class="result-score">${state.quizCorrect} / ${quizQuestions.length} CORRECTES</div>
+    <div class="result-msg">${msg}</div>
+    <div style="font-family:'Press Start 2P',monospace;font-size:10px;color:var(--yellow);margin:10px 0">
+      SCORE TOTAL : ${state.score} / 100 PTS
+    </div>
+  `;
+
+  state.quizDone = true;
+  updateScore();
+  playLevelUp();
+  showToast('🏆 QUIZ TERMINÉ ! FÉLICITATIONS !');
+}
+
+// ═══════════════════════════════════════════════════════
+//  MARQUEE
+// ═══════════════════════════════════════════════════════
+function buildMarquee() {
+  const track = document.getElementById('marquee-track');
+  // Double the tips for seamless loop
+  [...tips, ...tips].forEach(tip => {
+    const span = document.createElement('span');
+    span.textContent = tip;
+    track.appendChild(span);
+  });
+}
+
+// ═══════════════════════════════════════════════════════
+//  SCORE & PROGRESS UPDATE
+// ═══════════════════════════════════════════════════════
+function updateScore() {
+  const s = Math.min(state.score, 100);
+  document.getElementById('score-display').textContent = s;
+  document.getElementById('cards-display').textContent = state.cardsVisited.size;
+  document.getElementById('quiz-display').textContent = state.quizCorrect;
+
+  const pct = s;
+  document.getElementById('progress-bar').style.width = pct + '%';
+  document.getElementById('pct-label').textContent = pct + '%';
+
+  // Segments
+  const activeSegs = Math.round(pct / 5);
+  for (let i = 0; i < 20; i++) {
+    const seg = document.getElementById(`seg-${i}`);
+    if (seg) seg.classList.toggle('active', i < activeSegs);
+  }
+
+  // Level
+  let level, color;
+  if (s < 20) { level = 'RECRUE'; color = 'var(--dim)'; }
+  else if (s < 40) { level = 'APPRENTI'; color = 'var(--text)'; }
+  else if (s < 60) { level = 'DÉFENSEUR'; color = 'var(--cyan)'; }
+  else if (s < 80) { level = 'EXPERT'; color = 'var(--yellow)'; }
+  else { level = 'LÉGENDE 🏆'; color = 'var(--magenta)'; }
+  
+  const lvlEl = document.getElementById('level-display');
+  lvlEl.textContent = level;
+  lvlEl.style.color = color;
+  lvlEl.style.textShadow = `0 0 10px ${color}`;
+}
+
+// ═══════════════════════════════════════════════════════
+//  UI HELPERS
+// ═══════════════════════════════════════════════════════
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 3000);
+}
+
+function showCombo(n) {
+  const el = document.getElementById('combo-display');
+  el.textContent = `🔥 COMBO x${n} — EXCELLENTE PROGRESSION !`;
+  setTimeout(() => { el.textContent = ''; }, 3000);
+}
+
+function toggleMute() {
+  state.muted = !state.muted;
+  document.getElementById('mute-btn').textContent = state.muted ? '🔇 SON : OFF' : '🔊 SON : ON';
+  if (!state.muted) playBip();
+}
+
+function scrollToQuiz() {
+  document.getElementById('quiz-anchor').scrollIntoView({ behavior: 'smooth' });
+  playBip();
+}
+
+function resetAll() {
+  state = { score: 0, cardsVisited: new Set(), quizAnswered: 0, quizCorrect: 0, muted: state.muted, quizCurrentQ: 0, quizDone: false, combo: 0 };
+  
+  // Reset cards
+  threats.forEach(t => document.getElementById(`card-${t.id}`)?.classList.remove('visited'));
+
+  // Reset quiz
+  document.getElementById('quiz-questions').style.display = 'block';
+  document.getElementById('quiz-result').classList.remove('active');
+  document.getElementById('quiz-result').innerHTML = '';
+  document.getElementById('quiz-questions').innerHTML = '';
+  buildQuiz();
+
+  updateScore();
+  showToast('PARTIE RÉINITIALISÉE — BONNE CHANCE !');
+  playBip();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// ═══════════════════════════════════════════════════════
+//  PIXEL ART ANIMATION
+// ═══════════════════════════════════════════════════════
+const pixelFrames = [
+`  ╔══╗
+  ║  ║
+  ╚╦╗║ ◄ OK
+   ╚╝╝
+  ▓▓▓▓
+ ▓ ON ▓
+  ▓▓▓▓`,
+`  ╔══╗
+  ║██║
+  ╚╦╗║ ◄ !!
+   ╚╝╝
+  ▓▓▓▓
+ ▓ VE ▓
+  ▓▓▓▓`,
+`  ╔══╗
+  ║  ║
+  ╚╦╗║ ◄ RG
+   ╚╝╝
+  ▓▓▓▓
+ ▓ LO ▓
+  ▓▓▓▓`
+];
+
+function animatePixelArt() {
+  let frame = 0;
+  const el = document.getElementById('pixel-art');
+  setInterval(() => {
+    el.textContent = pixelFrames[frame % pixelFrames.length];
+    frame++;
+  }, 1200);
+}
+
+// Keyboard shortcuts
+document.addEventListener('keydown', e => {
+  if (e.key === 'm' || e.key === 'M') toggleMute();
+  if (e.key === 'Escape') closeDetail();
+  if (e.key === 'Enter') {
+    const btn = document.getElementById('btn-enter');
+    if (btn && !btn.disabled && document.getElementById('boot-modal').style.display !== 'none') {
+      enterSite();
+    }
+  }
+});
+</script>
+</body>
+</html>
